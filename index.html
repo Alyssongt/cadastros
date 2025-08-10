@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Membros</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Import Supabase client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    .video-top {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      overflow: hidden;
+      z-index: 10;
+    }
+    .video-top video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body class="bg-gray-200">
+
+  <!-- LOGIN SECTION -->
+  <div id="loginSection" class="flex h-screen items-center justify-center bg-gray-200">
+    <div class="bg-white p-6 rounded shadow-md w-full max-w-sm">
+      <h2 class="text-2xl font-bold mb-4 text-center">Login</h2>
+      <input id="emailInput" type="email" placeholder="Email" class="w-full mb-3 px-4 py-2 border rounded" />
+      <input id="passwordInput" type="password" placeholder="Senha" class="w-full mb-4 px-4 py-2 border rounded" />
+      <button id="btnLogin" class="w-full bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Entrar</button>
+      <p id="loginError" class="text-red-500 mt-2 hidden text-sm text-center">Email ou senha incorretos.</p>
+    </div>
+  </div>
+
+  <!-- MEMBRO SECTION -->
+  <div id="membroSection" class="hidden bg-gray-100 min-h-screen flex flex-col items-center py-6 relative z-10">
+    <div class="video-top">
+      <video autoplay muted loop playsinline>
+        <source src="video.mp4" type="video/mp4" />
+        Seu navegador não suporta vídeo HTML5.
+      </video>
+    </div>
+
+    <img src="logo.png" class="w-16 h-16 absolute top-4 left-4 z-20 opacity-90" alt="Símbolo" />
+    <div class="w-full max-w-7xl px-4 relative z-20">
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-center w-full">CONTROLE DE MEMBROS</h1>
+        <button id="btnSair" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Sair</button>
+      </div>
+
+      <input type="text" id="searchInput" placeholder="Pesquisar por nome, apelido, sexo ou cidade..." class="w-full mb-4 p-2 border rounded shadow-sm" />
+
+      <div class="bg-white p-6 rounded-lg shadow-md grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <input id="nome" placeholder="Nome" class="p-2 border rounded" />
+        <input id="apelido" placeholder="Apelido" class="p-2 border rounded" />
+        <input id="idade" placeholder="Idade" class="p-2 border rounded" type="number" min="0"/>
+        <select id="sexo" class="p-2 border rounded">
+          <option value="Masculino">Masculino</option>
+          <option value="Feminino">Feminino</option>
+          <option value="Outro">Outro</option>
+        </select>
+        <input id="cidade" placeholder="Cidade/Bairro" class="p-2 border rounded" />
+        <input id="corda" placeholder="Corda" class="p-2 border rounded" />
+        <input id="tempo" placeholder="Tempo de treino" class="p-2 border rounded" />
+        <input id="frequencia" placeholder="Frequência" class="p-2 border rounded" />
+        <input id="telefone" placeholder="Telefone" class="p-2 border rounded" />
+        <input id="responsavel" placeholder="Responsável" class="p-2 border rounded" />
+        <input id="autorizacao" placeholder="Autorização" class="p-2 border rounded" />
+        <input id="data" type="date" class="p-2 border rounded" />
+        <div class="col-span-3 flex gap-4 items-center">
+          <span class="font-semibold">Status</span>
+          <button id="btnAtivo" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Ativo</button>
+          <button id="btnDesativado" class="bg-red-700 text-white px-4 py-2 rounded hover:bg-red-800">Desativado</button>
+          <span id="statusSelecionado" class="ml-4 font-bold text-blue-700">Ativo</span>
+        </div>
+      </div>
+
+      <div class="flex justify-center gap-4 mb-4">
+        <button id="btnCadastrar" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Cadastrar Membro</button>
+        <button id="btnExportar" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">Exportar CSV</button>
+      </div>
+
+      <div class="overflow-x-auto mt-6">
+        <table class="min-w-full border border-black" id="tabelaMembros">
+          <thead>
+            <tr class="bg-gray-300">
+              <th class="p-2 border border-black">Nome</th>
+              <th class="p-2 border border-black">Apelido</th>
+              <th class="p-2 border border-black">Idade</th>
+              <th class="p-2 border border-black">Sexo</th>
+              <th class="p-2 border border-black">Cidade</th>
+              <th class="p-2 border border-black">Corda</th>
+              <th class="p-2 border border-black">Tempo</th>
+              <th class="p-2 border border-black">Frequência</th>
+              <th class="p-2 border border-black">Telefone</th>
+              <th class="p-2 border border-black">Responsável</th>
+              <th class="p-2 border border-black">Autorização</th>
+              <th class="p-2 border border-black">Data</th>
+              <th class="p-2 border border-black">Status</th>
+              <th class="p-2 border border-black">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaMembrosCorpo"></tbody>
+        </table>
+      </div>
+
+      <div id="contadorStatus" class="mt-4 mb-6 text-center font-semibold text-lg"></div>
+
+      <div class="bg-white p-4 rounded-lg shadow-md mb-6 max-w-md mx-auto">
+        <h2 class="text-xl font-semibold mb-4 text-center">Distribuição de Membros</h2>
+        <canvas id="graficoMembros" width="400" height="400"></canvas>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Substitua abaixo pelas suas credenciais Supabase
+  const SUPABASE_URL = 'https://ewadszsyqahmvqegydgb.supabase.co'; 
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3YWRzenN5cWFobXZxZWd5ZGdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3ODI2ODEsImV4cCI6MjA3MDM1ODY4MX0.aK8geZnjgrLtI-e33_KhT-ZtWEuJERNgFaz_cvlqhzA';
+
+  // Inicializa cliente Supabase
+  const supabase = supabaseJs.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let statusAtual = "Ativo";
+  let editando = null;
+  let editandoId = null; // id do membro que está editando
+
+  // LOGIN
+  document.getElementById("btnLogin").onclick = async () => {
+    const email = document.getElementById("emailInput").value.trim();
+    const senha = document.getElementById("passwordInput").value.trim();
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password: senha });
+      if (error || !data.session) {
+        document.getElementById("loginError").classList.remove("hidden");
+      } else {
+        document.getElementById("loginError").classList.add("hidden");
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("membroSection").classList.remove("hidden");
+        carregarMembros();
+      }
+    } catch {
+      document.getElementById("loginError").classList.remove("hidden");
+    }
+  };
+
+  document.getElementById("btnSair").onclick = async () => {
+    await supabase.auth.signOut();
+    document.getElementById("emailInput").value = "";
+    document.getElementById("passwordInput").value = "";
+    document.getElementById("loginError").classList.add("hidden");
+    document.getElementById("membroSection").classList.add("hidden");
+    document.getElementById("loginSection").classList.remove("hidden");
+    limparTabela();
+  };
+
+  document.getElementById("btnAtivo").onclick = () => {
+    statusAtual = "Ativo";
+    document.getElementById("statusSelecionado").textContent = "Ativo";
+  };
+
+  document.getElementById("btnDesativado").onclick = () => {
+    statusAtual = "Desativado";
+    document.getElementById("statusSelecionado").textContent = "Desativado";
+  };
+
+  document.getElementById("btnCadastrar").onclick = async () => {
+    const campos = ["nome", "apelido", "idade", "sexo", "cidade", "corda", "tempo", "frequencia", "telefone", "responsavel", "autorizacao", "data"];
+    let dados = {};
+    campos.forEach(id => {
+      const el = document.getElementById(id);
+      dados[id] = id === "idade" ? Number(el.value) : el.value;
+    });
+    dados.status = statusAtual;
+
+    // Validar dados básicos
+    if (!dados.nome || !dados.apelido) {
+      alert('Por favor, preencha pelo menos Nome e Apelido.');
+      return;
+    }
+
+    if (editando) {
+      // Atualizar no Supabase
+      const { error } = await supabase
+        .from('membros')
+        .update(dados)
+        .eq('id', editandoId);
+
+      if (error) {
+        alert('Erro ao atualizar membro: ' + error.message);
+        return;
+      }
+      editando = null;
+      editandoId = null;
+      document.getElementById("btnCadastrar").textContent = "Cadastrar Membro";
+    } else {
+      // Inserir novo membro
+      const { error } = await supabase
+        .from('membros')
+        .insert([dados]);
+
+      if (error) {
+        alert('Erro ao cadastrar membro: ' + error.message);
+        return;
+      }
+    }
+
+    limparFormulario();
+    carregarMembros();
+  };
+
+  function limparFormulario() {
+    const campos = ["nome", "apelido", "idade", "sexo", "cidade", "corda", "tempo", "frequencia", "telefone", "responsavel", "autorizacao", "data"];
+    campos.forEach(id => {
+      const el = document.getElementById(id);
+      if(el.tagName === "SELECT") el.selectedIndex = 0;
+      else el.value = "";
+    });
+    statusAtual = "Ativo";
+    document.getElementById("statusSelecionado").textContent = "Ativo";
+  }
+
+  async function carregarMembros() {
+    const { data: membros, error } = await supabase
+      .from('membros')
+      .select('*')
+      .order('nome', { ascending: true });
+
+    if (error) {
+      alert('Erro ao carregar membros: ' + error.message);
+      return;
+    }
+
+    limparTabela();
+
+    membros.forEach(membro => {
+      adicionarLinhaTabela(membro);
+    });
+
+    contarStatusMembros();
+    gerarGraficoMembros();
+  }
+
+  function limparTabela() {
+    const tbody = document.getElementById("tabelaMembrosCorpo");
+    while (tbody.firstChild) {
+      tbody.removeChild(tbody.firstChild);
+    }
+  }
+
+  function adicionarLinhaTabela(membro) {
+    const tr = document.createElement("tr");
+    const campos = ["nome", "apelido", "idade", "sexo", "cidade", "corda", "tempo", "frequencia", "telefone", "responsavel", "autorizacao", "data", "status"];
+
+    campos.forEach(campo => {
+      const td = document.createElement("td");
+      td.className = "p-2 border border-black";
+
+      if(campo === "data" && membro[campo]){
+        td.textContent = new Date(membro[campo]).toLocaleDateString('pt-BR');
+      } else {
+        td.textContent = membro[campo] ?? "";
+      }
+
+      tr.appendChild(td);
+    });
+
+    // Coluna ações
+    const tdAcoes = document.createElement("td");
+    tdAcoes.className = "p-2 border border-black flex gap-2 justify-center";
+
+    const btnEditar = document.createElement("button");
+    btnEditar.textContent = "✏️";
+    btnEditar.className = "hover:scale-110";
+    btnEditar.onclick = () => {
+      const campos = ["nome", "apelido", "idade", "sexo", "cidade", "corda", "tempo", "frequencia", "telefone", "responsavel", "autorizacao", "data"];
+      campos.forEach((campo, i) => {
+        const td = tr.children[i];
+        const el = document.getElementById(campo);
+        if(campo === "data" && td.textContent){
+          // converte dd/mm/aaaa para yyyy-mm-dd para input date
+          const parts = td.textContent.split('/');
+          el.value = `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+        } else {
+          el.value = td.textContent;
+        }
+      });
+      statusAtual = tr.children[12].textContent;
+      document.getElementById("statusSelecionado").textContent = statusAtual;
+      editando = true;
+      editandoId = membro.id;
+      document.getElementById("btnCadastrar").textContent = "Salvar";
+    };
+
+    const btnExcluir = document.createElement("button");
+    btnExcluir.textContent = "🗑️";
+    btnExcluir.className = "hover:scale-110";
+    btnExcluir.onclick = async () => {
+      if (confirm("Tem certeza que deseja excluir este membro?")) {
+        const { error } = await supabase
+          .from('membros')
+          .delete()
+          .eq('id', membro.id);
+
+        if (error) {
+          alert('Erro ao excluir membro: ' + error.message);
+          return;
+        }
+        carregarMembros();
+      }
+    };
+
+    tdAcoes.appendChild(btnEditar);
+    tdAcoes.appendChild(btnExcluir);
+    tr.appendChild(tdAcoes);
+
+    document.getElementById("tabelaMembrosCorpo").appendChild(tr);
+  }
+
+  // FILTRO
+  document.getElementById("searchInput").addEventListener("input", function () {
+    const filtro = this.value.toLowerCase();
+    const linhas = document.querySelectorAll("#tabelaMembrosCorpo tr");
+    linhas.forEach(linha => {
+      const nome = linha.cells[0].textContent.toLowerCase();
+      const apelido = linha.cells[1].textContent.toLowerCase();
+      const sexo = linha.cells[3].textContent.toLowerCase();
+      const cidade = linha.cells[4].textContent.toLowerCase();
+      const corresponde = nome.includes(filtro) || apelido.includes(filtro) || sexo.includes(filtro) || cidade.includes(filtro);
+      linha.style.display = corresponde ? "" : "none";
+    });
+  });
+
+  // CONTADOR STATUS
+  function contarStatusMembros() {
+    const linhas = document.querySelectorAll("#tabelaMembrosCorpo tr");
+    let ativos = 0;
+    let desativados = 0;
+
+    linhas.forEach(linha => {
+      const status = linha.children[12]?.textContent.trim();
+      if (status === "Ativo") ativos++;
+      else if (status === "Desativado") desativados++;
+    });
+
+    document.getElementById("contadorStatus").innerHTML = `
+      <p><strong>Ativos:</strong> ${ativos}</p>
+      <p><strong>Desativados:</strong> ${desativados}</p>
+    `;
+
+    return { ativos, desativados };
+  }
+
+  // GRÁFICO
+  let graficoAtual = null;
+  function gerarGraficoMembros() {
+    const ctx = document.getElementById('graficoMembros').getContext('2d');
+    if (graficoAtual) graficoAtual.destroy();
+
+    const { ativos, desativados } = contarStatusMembros();
+
+    graficoAtual = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: [`Ativos (${ativos})`, `Desativados (${desativados})`],
+        datasets: [{
+          data: [ativos, desativados],
+          backgroundColor: ['#22c55e', '#ef4444']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return `${context.label}: ${context.raw} membros`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+</script>
+
+</body>
+</html>
